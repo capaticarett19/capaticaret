@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Çapa Ticaret | Yedek Parça & Tamir Merkezi</title>
     <link rel="stylesheet" href="style.css">
-    <!-- İkonlar için FontAwesome -->
+    <!-- FontAwesome İkonları -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -40,8 +40,16 @@
     <!-- 1. ANASAYFA -->
     <main id="page-home" class="page active">
         <!-- Karşılama Alanı (Hero) -->
-        <section class="hero" style="background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=2070&auto=format&fit=crop');">
+        <section class="hero" style="background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=2070&auto=format&fit=crop');">
             <div class="hero-text">
+
+                <div class="newyear-countdown" aria-label="Yeni yıla geri sayım">
+                    <span class="countdown-label"><i class="fa-regular fa-clock"></i> Yeni yıla</span>
+                    <span><strong id="ny-days">--</strong><small>gün</small></span>
+                    <span><strong id="ny-hours">--</strong><small>saat</small></span>
+                    <span><strong id="ny-minutes">--</strong><small>dk</small></span>
+                    <span><strong id="ny-seconds">--</strong><small>sn</small></span>
+                </div>
                 <h1>Mutfak Aletlerinizi Yenilemenin <br><span>En Hesaplı Yolu</span></h1>
                 <p>Kırılan, eskiyen veya kaybolan yedek parçalar için cihazınızı atmayın. Çorum'un en büyük mutfak eşyası yedek parça merkezi.</p>
                 <div class="hero-buttons">
@@ -84,7 +92,6 @@
                 </div>
 
                 <div class="card" onclick="showPage('supurge')">
-                    <!-- Vitrindeki Süpürge Fotoğrafı (d0.jpg) -->
                     <img src="d0.jpg" alt="Süpürge">
                     <div class="card-content">
                         <h3>Süpürge Torbaları</h3>
@@ -210,7 +217,6 @@
             </div>
             
             <div class="product-grid">
-                <!-- 1. Torba Modeli -->
                 <div class="product-card">
                     <img src="d0.jpg" alt="Karton Girişli Torba">
                     <div class="product-info">
@@ -221,7 +227,6 @@
                     </div>
                 </div>
 
-                <!-- 2. Torba Modeli (Orijinal Uzun İsim) -->
                 <div class="product-card">
                     <img src="arcelik-s-4240-s-4250-s-6260-supurge-bez-toz-torbasi-20-adet-kc3371619-1-3a9595da26854a44918c99b65b9904c4.jpg" alt="Mavi Plastik Girişli Torba">
                     <div class="product-info">
@@ -232,7 +237,6 @@
                     </div>
                 </div>
 
-                <!-- 3. Torba Modeli (Orijinal Uzun İsim) -->
                 <div class="product-card">
                     <img src="20244781_r1_1000_1000.jpg" alt="Siyah Plastik Girişli Torba">
                     <div class="product-info">
@@ -300,6 +304,58 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>
-    <script src="yilbasi.js"></script>
+
+    <script>
+    (() => {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Mini geri sayım: her yıl otomatik olarak sıradaki 1 Ocak'ı hedefler.
+        const updateCountdown = () => {
+            const now = new Date();
+            const target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+            const diff = Math.max(0, target - now);
+            const values = {
+                'ny-days': Math.floor(diff / 86400000),
+                'ny-hours': Math.floor((diff / 3600000) % 24),
+                'ny-minutes': Math.floor((diff / 60000) % 60),
+                'ny-seconds': Math.floor((diff / 1000) % 60)
+            };
+            Object.entries(values).forEach(([id, value]) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = String(value).padStart(2, '0');
+            });
+        };
+        updateCountdown();
+        window.setInterval(updateCountdown, 1000);
+
+        if (reducedMotion) return;
+
+        // Önceden eklenmiş kar katmanını temizle; üst üste binmesini önle.
+        document.getElementById('capa-snow-layer')?.remove();
+        const layer = document.createElement('div');
+        layer.id = 'capa-snow-layer';
+        layer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(layer);
+
+        const count = window.innerWidth < 700 ? 48 : 92;
+        const flakes = ['❄', '❅', '❆', '·'];
+        for (let i = 0; i < count; i++) {
+            const flake = document.createElement('span');
+            flake.className = 'capa-snowflake';
+            flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+            const size = 5 + Math.random() * 13;
+            const duration = 8 + Math.random() * 15;
+            const drift = -65 + Math.random() * 130;
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.fontSize = size + 'px';
+            flake.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+            flake.style.animationDuration = duration + 's';
+            flake.style.animationDelay = (-Math.random() * duration) + 's';
+            flake.style.setProperty('--snow-drift', drift + 'px');
+            layer.appendChild(flake);
+        }
+    })();
+    </script>
+
 </body>
 </html>
